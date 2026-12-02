@@ -14,7 +14,7 @@
 python3 scripts/read_article.py --init
 ```
 
-`BIJI_CONFIG_CREATED` 表示已创建空白文件，`BIJI_CONFIG_EXISTS` 表示已有文件。命令会保留已有配置。如果用户已经配过，可直接到第 3 步。安装目录只读或多人共用时，用用户自己的可写安装副本再初始化。
+`BIJI_CONFIG_CREATED` 表示已创建空白文件，`BIJI_CONFIG_EXISTS` 表示已有文件。命令会保留已有配置。如果用户已经配过，可直接到第 3 步。要把凭据放在个人目录，在初始化、检查、读取和续查命令中传入同一个 `--config` 路径。
 
 ### 2. 创建应用并填写两个字段
 
@@ -22,7 +22,7 @@ python3 scripts/read_article.py --init
 
 1. 打开并登录 [得到大脑开放平台](https://www.biji.com/openapi)，点击「创建应用」，名称可以填「公众号文章读取器」。如果页面提供权限选项，选择读取笔记（`note.content.read`）和新增或修改笔记（`note.content.write`）。[官方快速上手](https://doc.biji.com/docs/WLUjwn3noiPMBWkFOPkcTqcnn6e/) · [权限说明](https://doc.biji.com/docs/WOxgwObNNiyMHWk1dl0cJqSxnEd)
 2. 在同一个应用里找到 **Client ID** 和 **API Key**，通常分别以 `cli_` 和 `gk_live_` 开头。API Key 生成时只显示一次，保持页面打开，直接复制到本机编辑器。已有同一应用的两个值时，可复用。 [官方配置说明](https://doc.biji.com/docs/Bu4swmKK0ifgU9kKsNicURbznve/) · [API Key 管理说明](https://doc.biji.com/docs/RvpewA9dBi1tZQkMeclclYfqn2c)
-3. 打开第 1 步给出的 `.local/biji.json`，把 Client ID 写到 `client_id`，把 API Key 写到 `api_key`。保留双引号和逗号，保存文件。
+3. 打开第 1 步返回的 `config_path` 所指向的文件，把 Client ID 写到 `client_id`，把 API Key 写到 `api_key`。保留双引号和逗号，保存文件。
 
 ```json
 {
@@ -49,11 +49,11 @@ python3 scripts/read_article.py --check-connection
 - 如果用户已经同意开启备用方式，继续处理原来读不到的文章。没有待处理文章时，结束配置，等用户发链接。
 - 如果检查失败，按下方状态表给用户一个明确的下一步。用户修正后再检查，从出错那一步继续。
 
-每个安装副本使用自己目录内的配置。环境变量 `WECHAT_BIJI_READER_HOME` 可以另指定任务和正文的存放位置。
+默认凭据路径为安装目录中的 `.local/biji.json`，也可用 `--config` 指定。环境变量 `WECHAT_BIJI_READER_HOME` 可以另指定任务和正文的存放位置。
 
 ## 分发 Skill
 
-分发时打包 `SKILL.md`、`scripts/` 的 Python 文件和 `references/` 的文档及空白模板。每位安装者用 `--init` 生成自己的配置。完整压缩 Skill 目录会包含本机的 `.local/`，其中可能有凭据和阅读记录。
+分发时打包 `LICENSE`、`SKILL.md`、`scripts/` 的 Python 文件和 `references/` 的文档及空白模板。每位安装者用 `--init` 生成自己的配置。完整压缩 Skill 目录会包含本机的 `.local/`，其中可能有凭据和阅读记录。
 
 ## 状态处理
 
