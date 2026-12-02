@@ -5,21 +5,15 @@ from __future__ import annotations
 import argparse
 import http.client
 import json
-import re
 import tempfile
 import urllib.error
 import urllib.request
 from html import unescape
-from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
-IMAGE_HOSTS = {"mmbiz.qpic.cn", "mmbiz.qlogo.cn", "get-notes.umiwi.com"}
+IMAGE_HOSTS = {"mmbiz.qpic.cn", "mmbiz.qlogo.cn"}
 MAX_IMAGE_BYTES = 20 * 1024 * 1024
-MARKDOWN_IMAGE = re.compile(
-    r'!\[(?P<alt>[^\]\n]*)\]\(\s*(?:<(?P<wrapped>[^>\s]+)>|(?P<bare>[^()\s]+))'
-    r'(?:[ \t]+(?:"[^"\n]*"|\'[^\'\n]*\'))?\s*\)'
-)
 
 
 def normalize_image_url(value, base_url=""):
@@ -48,33 +42,6 @@ def add_html_image(images, attributes, base_url=""):
         if url:
             images.setdefault(url, {"url": url, "alt": alt})
             return
-
-
-class ImageMarkup(HTMLParser):
-    def __init__(self, images, base_url):
-        super().__init__()
-        self.images = images
-        self.base_url = base_url
-
-    def handle_starttag(self, tag, attrs):
-        if tag == "img":
-            add_html_image(self.images, dict(attrs), self.base_url)
-
-
-def note_images(markup, base_url=""):
-    images = {}
-    parser = ImageMarkup(images, base_url)
-    cursor = 0
-    for match in MARKDOWN_IMAGE.finditer(markup):
-        # 按正文中的顺序收集 Markdown 图片及 HTML 图片。
-        parser.feed(markup[cursor:match.start()])
-        url = normalize_image_url(match["wrapped"] or match["bare"], base_url)
-        if url:
-            images.setdefault(url, {"url": url, "alt": unescape(match["alt"])})
-        cursor = match.end()
-    parser.feed(markup[cursor:])
-    parser.close()
-    return list(images.values())
 
 
 def is_image_host(url):

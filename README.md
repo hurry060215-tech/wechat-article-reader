@@ -12,25 +12,11 @@ cd wechat-article-reader
 python scripts/read_article.py --help
 ```
 
-把下面的地址换成实际文章链接，保留引号。只从微信读取时无需 API Key。
-
-```sh
-python scripts/read_article.py --direct-only 'https://mp.weixin.qq.com/s/文章标识'
-```
-
-## 启用备用剪藏
-
-如果希望在微信直读失败时继续尝试，可以启用得到大脑。启用后，普通读取命令会在需要时把文章链接提交到你的得到大脑账号，生成一条私有笔记。
-
-1. 运行 `python scripts/read_article.py --init`，取得本机配置文件路径。
-2. 在得到大脑开放平台创建应用，将 Client ID 和 API Key 填入该文件。详见[配置与排障](references/setup.md)。
-3. 运行 `python scripts/read_article.py --check-connection`。返回 `BIJI_CONNECTION_OK` 后即可使用下面的命令。
+把下面的地址换成实际文章链接，保留引号。脚本在本机运行，无需账号、API Key 或服务器。
 
 ```sh
 python scripts/read_article.py 'https://mp.weixin.qq.com/s/文章标识'
 ```
-
-默认凭据文件为 `.local/biji.json`。也可以在以上每条命令中加上 `--config "凭据文件路径"`，使用仓库外的同一份配置。
 
 ## 如何读取结果
 
@@ -40,13 +26,11 @@ python scripts/read_article.py 'https://mp.weixin.qq.com/s/文章标识'
 | --- | --- |
 | `OK` | 从 `text` 读取正文。若 `truncated` 为 `true`，完整正文保存在 `md_path`。 |
 | `IMAGE_ONLY` | 从 `images` 选择图片，用 `python scripts/article_images.py '图片 URL'` 下载后查看。 |
-| `SUMMARY_ONLY` | 当前只有摘要，引用时应注明。 |
-| `BIJI_PENDING` | 使用原链接和 `--resume` 查询进度。若使用自定义凭据，请传入相同的 `--config`。 |
 
-付费、已删除或限制访问的文章可能无法取得全文。其他返回状态和处理方法见[排障表](references/setup.md#状态处理)。
+付费、已删除或限制访问的文章可能无法取得全文。遇到验证页时返回 `BLOCKED`，网络异常返回 `NETWORK`，页面无法解析时返回 `PARSE_FAILED`。
 
 ## 作为 Skill 使用
 
-将整个仓库目录放入助手支持的 Skills 目录，确保 `SKILL.md` 与 `scripts/`、`references/` 保持同级。启用后可以直接说「读取这篇公众号文章，按段落总结，并解释第二张图」。助手的执行步骤见 [SKILL.md](SKILL.md)。
+将整个仓库目录放入助手支持的 Skills 目录，确保 `SKILL.md` 与 `scripts/` 保持同级。启用后可以直接说「读取这篇公众号文章，按段落总结，并解释第二张图」。助手的执行步骤见 [SKILL.md](SKILL.md)。
 
 [MIT License](LICENSE)
